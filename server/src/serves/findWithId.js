@@ -3,11 +3,11 @@ const  mongoose = require('mongoose');
 const User = require('../Models/userModel')
 
 
-const findWithId=async(id ,options={})=>{
+const findWithId=async(model,id ,options={})=>{
    try {
         
-        const item=await User.findById(id,options);
-        if(!item) {throw createError(404,"item not Found")};
+        const item=await model.findById(id,options);
+        if(!item) {throw createError(404,`${model}item not Found`)};
         return item;
     
    } catch (error) {

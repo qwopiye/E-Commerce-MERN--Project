@@ -1,17 +1,19 @@
 const mongoose=require("mongoose")
-const { mongdbUrl } = require("../sceret")
+const { mongdbUrl } = require("../sceret");
+const logger = require("../Controllers/logsControlller");
+const { log } = require("winston");
 
 
 const mongoDatabase=async(option={})=>{
     try {
         await mongoose.connect(mongdbUrl,option);
-        console.log("mongodb database is Connection Sucessfully")
+        logger.log('info','mongodb database is Connection Sucessfully')
         mongoose.connection.on('error',(error)=>{
-            console.error("the mongodb connecction error",error)
+            logger.log('error',"the mongodb connecction error",error)
         })
         
     } catch (error) {
-        console.error("can not the connet Db", error.toString());
+        logger.log('error',"can not the connet Db", error.toString());
         
     }
 };

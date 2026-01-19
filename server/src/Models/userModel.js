@@ -56,7 +56,7 @@
 
 
 const { Schema, model } = require("mongoose");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 
 const userSchema = new Schema({
   name: {
@@ -100,6 +100,10 @@ const userSchema = new Schema({
     type: Boolean,
     default: false,
   },
+   isBanned: {
+    type: Boolean,
+    default: false,
+  }
 }, { timestamps: true });
 
 const User = model("User", userSchema);
