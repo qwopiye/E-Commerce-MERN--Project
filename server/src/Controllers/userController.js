@@ -173,30 +173,77 @@ const DeleteUserById = async (req, res, next) => {
 //     next(error);
 //   }
 // };
+// const ProcessRegister = async (req, res, next) => {
+//   try {
+//     const { name, email, password, phone, address } = req.body;
+//     const token=creatwebToken( { name, email, password, phone, address } ,jwtActivatedToken,'10m')
+//     const newUser = {
+//       name,
+//       email,
+//       password,
+//       phone,
+//       address
+//     };
+//     const userExist=new User.emit({email:email})
+//     if(userExist){ throw createError(404,'the email is exist,please login')}
+
+//     res.status(201).json({
+//       success: true,
+//       message: "User registered successfully",
+//       payload: token
+//     });
+
+//   } catch (error) {
+//     next(error);
+//   }
+// };
 const ProcessRegister = async (req, res, next) => {
   try {
     const { name, email, password, phone, address } = req.body;
 
-    const newUser = {
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and password are required"
+      });
+    }
+
+    const existingUser = await User.findOne({
+      email: email.toLowerCase()
+    });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "Email already exists"
+      });
+    }
+
+    const user = await User.create({
       name,
-      email,
+      email: email.toLowerCase(),
       password,
       phone,
       address
-    };
-    const userExist=new User.emit({email:email})
-    if(userExist){ throw createError(404,'the email is exist,please login')}
+    });
+
+    const token = creatwebToken(
+      { id: user._id, email: user.email },
+      jwtActivatedToken,
+      "10m"
+    );
 
     res.status(201).json({
       success: true,
-      message: "User registered successfully",
-      payload: newUser
+      message: "Registration successful",
+      token
     });
 
   } catch (error) {
     next(error);
   }
 };
+
 
 // const updateUserById= async(req,res,next)=>{
 //    try {
